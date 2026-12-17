@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+actions_log.jsonl
+backend/actions_log.jsonl
+.pytest_cache/
+.venv/
+backend/.venv/
+.env
+backend/.env
+*.log
+frontend/node_modules/
+frontend/dist/
