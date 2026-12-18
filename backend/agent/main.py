@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -136,6 +137,13 @@ def get_authenticated_caller(
 
 
 app = FastAPI(title="Alcovia AI Agent", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=load_settings().cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Caller-Id", "X-Caller-Role"],
+)
 
 
 @app.exception_handler(LLMNotConfiguredError)

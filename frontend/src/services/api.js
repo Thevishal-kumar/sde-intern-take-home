@@ -1,5 +1,11 @@
 import axios from "axios";
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+
+function agentUrl(path) {
+  return API_BASE ? `${API_BASE}${path}` : `/api${path}`;
+}
+
 const http = axios.create({
   timeout: 15000,
   headers: {
@@ -31,7 +37,7 @@ function buildAuthHeaders(auth) {
 export async function fetchAuthenticatedCaller(auth) {
   const headers = buildAuthHeaders(auth);
   try {
-    const response = await http.get("/api/agent/me", { headers });
+    const response = await http.get(agentUrl("/agent/me"), { headers });
     return response.data;
   } catch (err) {
     const status = err.response?.status ?? null;
@@ -55,7 +61,7 @@ export async function callTool(toolName, auth, args = {}) {
   const headers = buildAuthHeaders(auth);
   try {
     const response = await http.post(
-      `/api/agent/tools/${toolName}`,
+      agentUrl(`/agent/tools/${toolName}`),
       { args },
       { headers }
     );
@@ -105,7 +111,7 @@ export async function callTool(toolName, auth, args = {}) {
 
 export async function fetchAgentHealth() {
   try {
-    const response = await http.get("/api/agent/health");
+    const response = await http.get(agentUrl("/agent/health"));
     return response.data;
   } catch (err) {
     throw new BackendApiError(
@@ -121,7 +127,7 @@ export async function sendAgentChat({ conversationId, message, auth }) {
 
   try {
     const response = await http.post(
-      "/api/agent/chat",
+      agentUrl("/agent/chat"),
       {
         conversation_id: conversationId,
         message,

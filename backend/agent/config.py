@@ -19,6 +19,12 @@ for _env_file in (_BACKEND_ROOT / ".env", _REPO_ROOT / ".env", _REPO_ROOT.parent
 load_dotenv(override=False)
 
 RoleType = Literal["teen", "parent", "coach"]
+DEFAULT_CORS_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]
+
+
+def _parse_cors_origins(raw: str) -> list[str]:
+    items = [part.strip().rstrip("/") for part in raw.split(",") if part.strip()]
+    return items or list(DEFAULT_CORS_ORIGINS)
 
 
 class CallerIdentity(BaseModel):
@@ -42,6 +48,7 @@ class Settings(BaseModel):
     max_tool_calls_per_turn: int = 6
     auth_tokens: dict[str, CallerIdentity] = Field(default_factory=dict, repr=False)
     allow_dev_headers: bool = False
+    cors_origins: list[str] = Field(default_factory=lambda: list(DEFAULT_CORS_ORIGINS))
 
 
 def _parse_auth_tokens(raw_json: str) -> dict[str, CallerIdentity]:
@@ -77,4 +84,5 @@ def load_settings() -> Settings:
         auth_tokens=_parse_auth_tokens(os.environ.get("ALCOVIA_AUTH_TOKENS", "")),
         allow_dev_headers=os.environ.get("ALLOW_DEV_HEADERS", "false").lower()
         in {"1", "true", "yes"},
+        cors_origins=_parse_cors_origins(os.environ.get("ALCOVIA_CORS_ORIGINS", "")),
     )

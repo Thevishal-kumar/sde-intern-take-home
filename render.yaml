@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: alcovia-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: python backend/start_services.py
+    healthCheckPath: /agent/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.3
+      - key: PYTHONPATH
+        value: backend
+      - key: ALCOVIA_ENV
+        value: production
+      - key: ALCOVIA_INTERNAL_SERVICE_TOKEN
+        generateValue: true
+      - key: ALLOW_DEV_HEADERS
+        value: "false"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ALCOVIA_AUTH_TOKENS
+        sync: false
+      - key: ALCOVIA_CORS_ORIGINS
+        sync: false

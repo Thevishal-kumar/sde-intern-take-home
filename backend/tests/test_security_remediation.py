@@ -473,3 +473,35 @@ class SecurityRemediationAuth05TestCase(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertFalse(body["ok"])
         self.assertEqual(body["error"]["code"], "invalid_request")
+
+    def test_12_cors_allowlist_and_render_launcher_fail_closed(self) -> None:
+        r_ok = self.client.options(
+            "/agent/health",
+            headers={
+                "Origin": "http://127.0.0.1:5173",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        self.assertEqual(
+            r_ok.headers.get("access-control-allow-origin"),
+            "http://127.0.0.1:5173",
+        )
+
+        r_bad = self.client.options(
+            "/agent/health",
+            headers={
+                "Origin": "https://untrusted.example.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        self.assertNotIn("access-control-allow-origin", r_bad.headers)
+
+        import start_services
+
+        with (
+            patch("start_services._load_env_files"),
+            patch.dict(os.environ, {"ALCOVIA_ENV": "production"}, clear=True),
+        ):
+            with self.assertRaises(RuntimeError):
+                start_services.main()
