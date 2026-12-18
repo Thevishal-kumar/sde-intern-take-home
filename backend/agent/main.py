@@ -161,6 +161,12 @@ async def _llm_not_configured_handler(
     )
 
 
+@app.api_route("/", methods=["GET", "HEAD"])
+def root_status() -> dict[str, Any]:
+    """Minimal liveness response for Render default GET/HEAD root probes."""
+    return {"ok": True, "service": "alcovia-agent", "health": "/agent/health"}
+
+
 @app.get("/agent/health", response_model=HealthResponse)
 def agent_health(settings: Settings = Depends(get_settings)) -> HealthResponse:
     """Check agent readiness and Alcovia tool server availability."""

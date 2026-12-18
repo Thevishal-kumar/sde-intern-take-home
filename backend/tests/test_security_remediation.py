@@ -475,6 +475,12 @@ class SecurityRemediationAuth05TestCase(unittest.TestCase):
         self.assertEqual(body["error"]["code"], "invalid_request")
 
     def test_12_cors_allowlist_and_render_launcher_fail_closed(self) -> None:
+        r_root = self.client.get("/")
+        r_head = self.client.head("/")
+        self.assertEqual(r_root.status_code, 200)
+        self.assertEqual(r_head.status_code, 200)
+        self.assertTrue(r_root.json()["ok"])
+
         r_ok = self.client.options(
             "/agent/health",
             headers={
